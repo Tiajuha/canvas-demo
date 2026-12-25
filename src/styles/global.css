@@ -1,0 +1,43 @@
+/* 全局样式：只放"所有页面都要用"的东西，组件内部样式各自写在 <style scoped> 里 */
+
+/* 设计变量集中在这里，改配色只改这一处 */
+:root {
+  --bg: #f5f6f8;
+  --card: #ffffff;
+  --text: #1f2329;
+  --text-weak: #8a8f99;
+  --line: #ebedf0;
+  --line-strong: #d9dce1;
+  --primary: #3b82f6;
+  --radius: 12px;
+  --shadow: 0 1px 2px rgba(16, 24, 40, 0.04), 0 8px 24px rgba(16, 24, 40, 0.06);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--text);
+  /* 中文优先用系统字体，避免为了字体多下载几百 KB */
+  font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB',
+    'Microsoft YaHei', 'Segoe UI', Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+/* 去掉按钮默认样式差异，交给组件自己定义 */
+button {
+  font-family: inherit;
+  font-size: inherit;
+  color: inherit;
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+}

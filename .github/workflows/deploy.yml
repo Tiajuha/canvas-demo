@@ -1,0 +1,60 @@
+# 推送到 main 分支时自动构建并发布到 GitHub Pages
+# 位置固定为 .github/workflows/deploy.yml，文件名可以改，目录不能
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  # 允许在 Actions 页面手动点按钮触发，方便重跑
+  workflow_dispatch:
+
+# 部署 Pages 需要的三项权限，缺一不可
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# 同一时间只跑一个部署，新的推送取消排队中的旧任务
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 拉取代码
+        uses: actions/checkout@v7
+
+      - name: 安装 Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      # 用 ci 而不是 install：严格按 package-lock.json 装，避免线上和本地版本不一致
+      - name: 安装依赖
+        run: npm ci
+
+      # 这里会自动带上 GITHUB_REPOSITORY，vite.config.js 据此把 base 设成 /<仓库名>/
+      - name: 构建
+        run: npm run build
+
+      - name: 配置 Pages
+        uses: actions/configure-pages@v6
+
+      - name: 上传构建产物
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: ./dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: 部署到 GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5
